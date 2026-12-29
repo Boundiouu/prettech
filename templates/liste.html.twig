@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<h1>Parc matériel</h1>
+<div class="list-group">
+{% for m in materiels %}
+<a class="list-group-item list-group-item-action p-3" href="{{ path('materiel_show',{id:m.id}) }}">
+{{ m.nom }} {% include '_etat.html.twig' %}</a>
+{% else %}<p>Aucun matériel trouvé.</p>{% endfor %}
+</div>
+{% endblock %}
