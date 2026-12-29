@@ -1,0 +1,17 @@
+services:
+  database:
+    healthcheck:
+      test: ["CMD", "mysql", "-h127.0.0.1", "-upret", "-ppret", "prettech", "-e", "SELECT 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 50
+  web:
+    build: .
+    environment:
+      DATABASE_URL: "mysql://pret:pret@database:3306/prettech?serverVersion=8.4.0&charset=utf8mb4"
+      APP_ENV: prod
+      APP_SECRET: ${PRET_SECRET}
+    ports: ["127.0.0.1:8124:8000"]
+    depends_on:
+      database:
+        condition: service_healthy

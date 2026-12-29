@@ -37,3 +37,9 @@ Le script enregistre un prêt puis son retour et crée, modifie et supprime un m
 - migrations contient les deux évolutions du schéma. Les tags jalon-1 à jalon-5 repèrent les étapes du projet.
 
 Voir [ORAL.md](ORAL.md) pour le modèle et la démonstration.
+
+## Windows avec Docker Desktop
+
+Extraire entièrement PretTech-Windows.zip. Ouvrir Docker Desktop en mode conteneurs Linux puis double-cliquer sur Lancer.cmd. Le premier lancement télécharge les images et compile le pilote MySQL. Le navigateur ouvre http://localhost:8124/materiels. Les ports 8124 et 33067 doivent être libres. Les données restent dans un volume Docker. Pour arrêter, utiliser Docker Desktop et arrêter le groupe prettech-windows.
+
+Le ZIP Windows inclut vendor. Depuis un clone Git, exécuter composer install avant Lancer.cmd. Relancer le fichier après modification du code pour reconstruire l’image.
