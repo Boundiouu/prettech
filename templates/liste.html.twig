@@ -1,10 +1,24 @@
 {% extends 'base.html.twig' %}
 {% block body %}
 <h1>Parc matériel</h1>
-<div class="list-group">
+<form class="row g-2 mb-4" action="{{ path('materiel_index') }}">
+<div class="col-md-4"><input class="form-control" name="q" placeholder="Nom, référence, description" aria-label="Recherche" value="{{ app.request.query.get('q') }}"></div>
+<div class="col-md-3"><select class="form-select" name="categorie" aria-label="Catégorie"><option value="">Toutes les catégories</option>
+{% for c in categories %}<option value="{{ c.id }}" {{ c.id == app.request.query.get('categorie') ? 'selected' }}>{{ c.libelle }} ({{ c.materiels|length }})</option>{% endfor %}
+</select></div>
+<div class="col-md-3"><select class="form-select" name="etat" aria-label="État"><option value="">Tous les états</option>
+{% for label,e in etats %}<option value="{{ e }}" {{ e == app.request.query.get('etat') ? 'selected' }}>{{ label }}</option>{% endfor %}
+</select></div>
+<div class="col-md-2"><button class="btn btn-dark w-100">Filtrer</button></div>
+</form>
+<div class="row g-3">
 {% for m in materiels %}
-<a class="list-group-item list-group-item-action p-3" href="{{ path('materiel_show',{id:m.id}) }}">
-{{ m.nom }} {% include '_etat.html.twig' %}</a>
+<div class="col-md-6 col-lg-4"><article class="card h-100 p-4">
+<div class="d-flex justify-content-between"><small>{{ m.reference }}</small>{% include '_etat.html.twig' %}</div>
+<h2 class="fs-4 mt-4 mb-1"><a class="stretched-link text-decoration-none text-dark" href="{{ path('materiel_show',{id:m.id}) }}">{{ m.nom }}</a></h2>
+<div class="text-secondary">{{ m.categorie.libelle }}</div>
+<div class="mt-4 fw-semibold {{ m.disponible ? 'text-success' : 'text-secondary' }}">{{ m.disponible ? '● Disponible' : (m.etat == 'en_service' ? 'En prêt' : 'Indisponible') }}</div>
+</article></div>
 {% else %}<p>Aucun matériel trouvé.</p>{% endfor %}
 </div>
 {% endblock %}

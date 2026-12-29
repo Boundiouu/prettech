@@ -7,7 +7,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: \App\Repository\MaterielRepository::class)]
 #[\Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity("reference", message: "Cette référence existe déjà.")]
 class Materiel
 {
@@ -41,4 +41,23 @@ class Materiel
     #[ORM\ManyToOne(inversedBy: 'materiels'), ORM\JoinColumn(nullable: false)]
     #[Assert\NotNull]
     public ?Categorie $categorie = null;
+
+    #[ORM\ManyToMany(targetEntity: Etiquette::class)]
+    public Collection $etiquettes;
+
+    #[ORM\OneToMany(mappedBy: 'materiel', targetEntity: Emprunt::class)]
+    #[ORM\OrderBy(['dateEmprunt' => 'DESC', 'id' => 'DESC'])]
+    public Collection $emprunts;
+
+    public function __construct()
+    {
+        $this->emprunts = new ArrayCollection();
+        $this->etiquettes = new ArrayCollection();
+    }
+
+    public function disponible(): bool
+    {
+        return $this->etat === 'en_service'
+            && !$this->emprunts->exists(fn ($key, Emprunt $e) => $e->dateRetour === null);
+    }
 }

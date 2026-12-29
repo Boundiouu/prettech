@@ -2,10 +2,11 @@
 
 namespace App\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use App\Entity\Materiel;
+use App\Entity\{Categorie, Materiel};
+use App\Repository\{MaterielRepository, EmpruntRepository};
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\Response;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\{Request, Response};
 use Symfony\Component\Routing\Attribute\Route;
 
 final class ParcController extends AbstractController
@@ -17,15 +18,25 @@ final class ParcController extends AbstractController
     }
 
     #[Route('/materiels', name: 'materiel_index')]
-    public function liste(EntityManagerInterface $em): Response
+    public function liste(Request $request, MaterielRepository $parc, EntityManagerInterface $em): Response
     {
-        return $this->render('liste.html.twig', ['materiels' => $em->getRepository(Materiel::class)->findAll()]);
+        $q = $request->query;
+        return $this->render('liste.html.twig', [
+            'materiels' => $parc->chercher($q->getInt('categorie'), $q->getString('etat'), trim($q->getString('q'))),
+            'categories' => $em->getRepository(Categorie::class)->findBy([], ['libelle' => 'ASC']),
+            'etats' => Materiel::ETATS,
+        ]);
     }
-
 
     #[Route('/materiels/{id}', name: 'materiel_show', requirements: ['id' => '\d+'])]
     public function fiche(Materiel $m): Response
     {
         return $this->render('fiche.html.twig', ['m' => $m]);
+    }
+
+    #[Route('/emprunts/retards', name: 'retards')]
+    public function retards(EmpruntRepository $prets): Response
+    {
+        return $this->render('prets.html.twig', ['titre' => 'Retards', 'prets' => $prets->retards()]);
     }
 }
