@@ -1,1 +1,17 @@
-{% extends 'base.html.twig' %}{% block body %}<h1>{{ m.nom }}</h1>{% include '_etat.html.twig' %}{% endblock %}
+{% extends 'base.html.twig' %}
+{% block body %}
+<article class="card p-4 mb-5">
+<div class="mb-3">{{ m.categorie.libelle }} · {{ m.reference }} {% include '_etat.html.twig' %}</div>
+<h1>{{ m.nom }}</h1>
+<p>{{ m.description }}</p>
+<p>Achat le {{ m.dateAchat ? m.dateAchat|date('d/m/Y') : '—' }} · {{ m.valeur|number_format(2, ',', ' ') }} €</p>
+<p>{% for tag in m.etiquettes %}<span class="badge text-bg-light">{{ tag.libelle }}</span> {% endfor %}</p>
+<div class="d-flex gap-2">
+<a class="btn btn-primary" href="{{ path('materiel_edit',{id:m.id}) }}">Modifier</a>
+<form method="post" action="{{ path('materiel_delete',{id:m.id}) }}" onsubmit="return confirm('Supprimer définitivement ce matériel ?')">
+<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ m.id) }}">
+<button class="btn btn-outline-danger">Supprimer</button>
+</form></div></article>
+<h2>Historique des emprunts</h2>
+{% include '_historique.html.twig' with {prets:m.emprunts} %}
+{% endblock %}

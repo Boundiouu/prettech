@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<h1>{{ titre }}</h1>
+<div class="row g-4">
+{% if elements is defined %}
+<section class="col-lg-6"><ul class="list-group">
+{% for element in elements %}
+<li class="list-group-item py-3">{{ route == 'emprunteurs' ? element.identite() : element.libelle }}
+{% if route == 'categories' %}<span class="badge text-bg-dark float-end">{{ element.materiels|length }}</span>{% endif %}</li>
+{% else %}<li class="list-group-item">Aucune entrée.</li>{% endfor %}
+</ul></section>
+{% endif %}
+<section class="col-lg-6"><div class="card p-4">
+{% if elements is defined %}<h2 class="fs-4">Ajouter</h2>{% endif %}
+{{ form_start(form) }}
+{{ form_widget(form) }}
+<button class="btn btn-primary">Enregistrer</button>
+{{ form_end(form) }}
+</div></section></div>
+{% endblock %}

@@ -1,0 +1,19 @@
+<div class="table-responsive">
+<table class="table align-middle"><thead><tr><th>Matériel</th><th>Emprunteur</th><th>Début</th><th>Échéance</th><th>Retour</th></tr></thead>
+<tbody>
+{% for e in prets %}
+<tr>
+<td><a href="{{ path('materiel_show',{id:e.materiel.id}) }}">{{ e.materiel.nom }}</a></td>
+<td>{{ e.emprunteur.prenom }} {{ e.emprunteur.nom }}</td>
+<td>{{ e.dateEmprunt|date('d/m/Y') }}</td>
+<td class="{{ not e.dateRetour and e.dateRetourPrevue < date('today') ? 'text-danger fw-bold' }}">{{ e.dateRetourPrevue|date('d/m/Y') }}</td>
+<td>{% if e.dateRetour %}Rendu le {{ e.dateRetour|date('d/m/Y') }}
+{% else %}
+<form method="post" action="{{ path('retour',{id:e.id}) }}">
+<input type="hidden" name="_token" value="{{ csrf_token('retour' ~ e.id) }}">
+<button class="btn btn-outline-primary btn-sm">Déclarer le retour</button>
+</form>
+{% endif %}</td>
+</tr>
+{% else %}<tr><td colspan="5">Aucun emprunt.</td></tr>{% endfor %}
+</tbody></table></div>

@@ -1,1 +1,5 @@
-{% extends 'base.html.twig' %}{% block body %}<h1>{{ titre }}</h1>{% for e in prets %}<p>{{ e.materiel.nom }} · {{ e.emprunteur.identite }} · {{ e.dateRetourPrevue|date('d/m/Y') }}</p>{% else %}Aucun emprunt.{% endfor %}{% endblock %}
+{% extends 'base.html.twig' %}
+{% block body %}
+<h1>{{ titre }}</h1>
+{% include '_historique.html.twig' %}
+{% endblock %}

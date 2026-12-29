@@ -22,7 +22,7 @@ final class ParcController extends AbstractController
     {
         $q = $request->query;
         return $this->render('liste.html.twig', [
-            'materiels' => $parc->chercher($q->getInt('categorie'), $q->getString('etat'), trim($q->getString('q'))),
+            'materiels' => $parc->chercher((int) $q->getString('categorie'), $q->getString('etat'), trim($q->getString('q'))),
             'categories' => $em->getRepository(Categorie::class)->findBy([], ['libelle' => 'ASC']),
             'etats' => Materiel::ETATS,
         ]);

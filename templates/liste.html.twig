@@ -1,5 +1,6 @@
 {% extends 'base.html.twig' %}
 {% block body %}
+<a class="btn btn-primary float-end" href="{{ path("materiel_new") }}">+ Matériel</a>
 <h1>Parc matériel</h1>
 <form class="row g-2 mb-4" action="{{ path('materiel_index') }}">
 <div class="col-md-4"><input class="form-control" name="q" placeholder="Nom, référence, description" aria-label="Recherche" value="{{ app.request.query.get('q') }}"></div>
