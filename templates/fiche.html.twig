@@ -13,5 +13,6 @@
 <button class="btn btn-outline-danger">Supprimer</button>
 </form></div></article>
 <h2>Historique des emprunts</h2>
+{# La fiche réutilise le tableau des prêts en limitant les lignes à cet appareil. #}
 {% include '_historique.html.twig' with {prets:m.emprunts} %}
 {% endblock %}

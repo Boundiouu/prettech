@@ -20,6 +20,7 @@ final class ParcController extends AbstractController
     #[Route('/materiels', name: 'materiel_index')]
     public function liste(Request $request, MaterielRepository $parc, EntityManagerInterface $em): Response
     {
+        // Les filtres viennent de la chaîne de requête GET, ce qui permet de partager une recherche.
         $q = $request->query;
         return $this->render('liste.html.twig', [
             'materiels' => $parc->chercher((int) $q->getString('categorie'), $q->getString('etat'), trim($q->getString('q'))),
@@ -28,6 +29,7 @@ final class ParcController extends AbstractController
         ]);
     }
 
+    // La contrainte numérique évite de confondre un identifiant et la route de création.
     #[Route('/materiels/{id}', name: 'materiel_show', requirements: ['id' => '\d+'])]
     public function fiche(Materiel $m): Response
     {

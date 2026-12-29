@@ -38,10 +38,12 @@ class Materiel
     #[Assert\NotBlank, Assert\Choice(choices: self::ETATS)]
     public ?string $etat = 'en_service';
 
+    // La clé étrangère categorie_id se trouve dans la table materiel.
     #[ORM\ManyToOne(inversedBy: 'materiels'), ORM\JoinColumn(nullable: false)]
     #[Assert\NotNull]
     public ?Categorie $categorie = null;
 
+    // Une table de liaison associe chaque matériel à zéro ou plusieurs étiquettes.
     #[ORM\ManyToMany(targetEntity: Etiquette::class)]
     public Collection $etiquettes;
 
@@ -57,6 +59,7 @@ class Materiel
 
     public function disponible(): bool
     {
+        // Un appareil en service reste indisponible tant qu’un prêt sans date de retour existe.
         return $this->etat === 'en_service'
             && !$this->emprunts->exists(fn ($key, Emprunt $e) => $e->dateRetour === null);
     }

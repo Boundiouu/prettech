@@ -28,9 +28,11 @@ final class GestionController extends AbstractController
             throw $this->createNotFoundException();
         }
         $titre = $materiel ? 'Modifier le matériel' : 'Ajouter un matériel';
+        // Les deux routes partagent ce formulaire. En modification, Doctrine a déjà chargé le matériel.
         $materiel ??= new Materiel();
         $form = $this->createForm(MaterielType::class, $materiel)->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
+            // persist enregistre le nouvel objet auprès de Doctrine. flush écrit les changements en base.
             $this->em->persist($materiel);
             $this->em->flush();
             $this->addFlash('success', 'Matériel enregistré.');
@@ -44,6 +46,7 @@ final class GestionController extends AbstractController
     public function supprimer(Request $request, Materiel $m): Response
     {
         $this->verifier($request, 'delete'.$m->id);
+        // Même les prêts terminés comptent ici, car supprimer le matériel effacerait leur contexte.
         if (!$m->emprunts->isEmpty()) {
             $this->addFlash('danger', 'Suppression impossible. Ce matériel possède un historique d’emprunts.');
         } else {
@@ -65,6 +68,7 @@ final class GestionController extends AbstractController
     public function annuaire(Request $request): Response
     {
         $route = $request->attributes->get('_route');
+        // La route détermine le type à créer et les contraintes que Symfony validera.
         [$titre, $objet] = match ($route) {
             'categories' => ['Catégories', new Categorie()],
             'etiquettes' => ['Étiquettes', new Etiquette()],
@@ -77,6 +81,7 @@ final class GestionController extends AbstractController
         } else {
             $builder->add('libelle', TextType::class, ['label' => 'Libellé']);
         }
+        // handleRequest recopie les champs envoyés dans l’objet et vérifie le jeton du formulaire.
         $form = $builder->getForm()->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $this->em->persist($objet);
@@ -114,6 +119,7 @@ final class GestionController extends AbstractController
             ->getForm()->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // On revérifie la disponibilité côté serveur, car la liste affichée peut déjà être périmée.
             if (!$pret->materiel->disponible()) {
                 $form->get('materiel')->addError(new FormError('Matériel déjà prêté ou non opérationnel.'));
             } else {
@@ -121,6 +127,7 @@ final class GestionController extends AbstractController
                     $this->em->persist($pret);
                     $this->em->flush();
                     $this->addFlash('success', 'Emprunt enregistré.');
+                // Deux demandes simultanées peuvent passer le contrôle PHP. L’index unique tranche alors en base.
                 } catch (UniqueConstraintViolationException) {
                     $this->addFlash('danger', 'Ce matériel vient d’être emprunté.');
                 }
@@ -136,6 +143,7 @@ final class GestionController extends AbstractController
     {
         $this->verifier($request, 'retour'.$pret->id);
         if ($pret->dateRetour === null) {
+            // Le prêt reste dans l’historique. Renseigner cette date libère le matériel.
             $pret->dateRetour = new \DateTimeImmutable('today');
             $this->em->flush();
             $this->addFlash('success', 'Retour enregistré.');
@@ -148,6 +156,7 @@ final class GestionController extends AbstractController
 
     private function verifier(Request $request, string $action): void
     {
+        // Le jeton est lié à la session, à l’action et à l’identifiant transmis par Twig.
         if (!$this->isCsrfTokenValid($action, $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Jeton invalide.');
         }

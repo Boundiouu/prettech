@@ -9,6 +9,7 @@
 <td class="{{ not e.dateRetour and e.dateRetourPrevue < date('today') ? 'text-danger fw-bold' }}">{{ e.dateRetourPrevue|date('d/m/Y') }}</td>
 <td>{% if e.dateRetour %}Rendu le {{ e.dateRetour|date('d/m/Y') }}
 {% else %}
+{# Chaque bouton de retour envoie un jeton propre à cet emprunt. #}
 <form method="post" action="{{ path('retour',{id:e.id}) }}">
 <input type="hidden" name="_token" value="{{ csrf_token('retour' ~ e.id) }}">
 <button class="btn btn-outline-primary btn-sm">Déclarer le retour</button>

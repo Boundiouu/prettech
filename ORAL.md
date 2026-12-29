@@ -27,3 +27,10 @@ Les clés étrangères sont du côté ManyToOne. Par exemple, emprunt.materiel_i
 - **À quoi sert le jeton CSRF ?** Le serveur vérifie que le formulaire provient de la session et correspond à l’action et à l’identifiant. Une requête POST seule ne garantit pas cette origine.
 - **Comment les filtres se combinent-ils ?** Chaque filtre non vide ajoute une condition andWhere. setParameter sépare la valeur saisie du texte de la requête.
 - **Quel exercice faire en direct ?** Dans MaterielRepository::chercher, passer le tri du nom de ASC à DESC. Recharger la liste, vérifier l’ordre puis rétablir ASC. Essayer ensuite d’afficher la valeur en euros sur chaque carte en reprenant le filtre number_format de la fiche.
+
+## Suivre une requête dans le code commenté
+
+1. Ouvrir templates/liste.html.twig. Le formulaire de recherche utilise GET. Repérer les trois attributs name et retrouver les mêmes clés dans ParcController::liste.
+2. Lire MaterielRepository::chercher. Expliquer pourquoi un appareil sans prêt disparaîtrait avec une jointure interne sur les emprunts.
+3. Dans GestionController::emprunter, suivre le chemin du bouton Enregistrer jusqu’à flush. Montrer la validation dans Emprunt et la disponibilité dans Materiel.
+4. Dans templates/_historique.html.twig, retrouver la chaîne utilisée pour fabriquer le jeton. Comparer avec GestionController::retour puis verifier. Montrer la ligne qui renseigne dateRetour.

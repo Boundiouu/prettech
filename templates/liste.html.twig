@@ -2,6 +2,7 @@
 {% block body %}
 <a class="btn btn-primary float-end" href="{{ path("materiel_new") }}">+ Matériel</a>
 <h1>Parc matériel</h1>
+{# La recherche en GET conserve les filtres dans l’URL. Le contrôleur les transmet au repository. #}
 <form class="row g-2 mb-4" action="{{ path('materiel_index') }}">
 <div class="col-md-4"><input class="form-control" name="q" placeholder="Nom, référence, description" aria-label="Recherche" value="{{ app.request.query.get('q') }}"></div>
 <div class="col-md-3"><select class="form-select" name="categorie" aria-label="Catégorie"><option value="">Toutes les catégories</option>

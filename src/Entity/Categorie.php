@@ -17,6 +17,7 @@ class Categorie
     #[Assert\NotBlank, Assert\Length(min: 3, max: 50)]
     public ?string $libelle = null;
 
+    // mappedBy désigne la propriété de Materiel qui porte la relation en base.
     #[ORM\OneToMany(mappedBy: 'categorie', targetEntity: Materiel::class)]
     public Collection $materiels;
 

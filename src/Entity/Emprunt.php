@@ -26,9 +26,11 @@ class Emprunt
     public ?\DateTimeImmutable $dateEmprunt = null;
 
     #[ORM\Column(type: 'date_immutable')]
+    // Le validateur compare deux propriétés du même prêt et refuse aussi les dates identiques.
     #[Assert\NotNull, Assert\GreaterThan(propertyPath: 'dateEmprunt', message: 'Le retour doit être prévu après le début du prêt.')]
     public ?\DateTimeImmutable $dateRetourPrevue = null;
 
+    // Une date de retour nulle indique que le prêt est encore ouvert.
     #[ORM\Column(type: 'date_immutable', nullable: true)]
     public ?\DateTimeImmutable $dateRetour = null;
 

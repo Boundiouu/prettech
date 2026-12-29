@@ -13,6 +13,7 @@
 <section class="col-lg-6"><div class="card p-4">
 {% if elements is defined %}<h2 class="fs-4">Ajouter</h2>{% endif %}
 {{ form_start(form) }}
+{# Symfony génère les champs et affiche les erreurs de validation avec le thème Bootstrap. #}
 {{ form_widget(form) }}
 <button class="btn btn-primary">Enregistrer</button>
 {{ form_end(form) }}

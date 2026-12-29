@@ -30,6 +30,7 @@ class Emprunteur
         return "$this->prenom $this->nom ($this->email)";
     }
 
+    // Cette collection donne accès à tous les prêts de la personne, retours compris.
     #[ORM\OneToMany(mappedBy: 'emprunteur', targetEntity: Emprunt::class)]
     public Collection $emprunts;
 
